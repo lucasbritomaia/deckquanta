@@ -1,0 +1,19 @@
+{
+  "name": "@lukie-labs/deckquanta",
+  "version": "1.0.0",
+  "description": "DeckQuanta \u2014 Markdown Presentation Deck Engine & BroadcastChannel Presenter Console. Created by Lucas Brito Maia & Lukie Labs.",
+  "author": "Lucas Brito Maia & Lukie Labs <https://lukie.com.br>",
+  "license": "MIT",
+  "homepage": "https://lukie.com.br/tools/deckquanta",
+  "keywords": [
+    "presentation-deck",
+    "markdown-slides",
+    "broadcast-channel",
+    "developer-talks",
+    "lukie-labs"
+  ],
+  "scripts": {
+    "test": "node --test tests/test_suite.mjs",
+    "start": "python3 -m http.server 8013"
+  }
+}

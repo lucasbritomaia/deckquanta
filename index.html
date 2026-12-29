@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeckQuanta (#013) — Made by Lucas Brito Maia &amp; Lukie Labs</title>
+  <meta name="author" content="Lucas Brito Maia &amp; Lukie Labs">
+  <meta name="description" content="Markdown-to-Interactive Presentation Deck &amp; Dual-Screen Presenter Console with BroadcastChannel sync, virtual laser pointer, syntax tokenizer, and single-file HTML export. Made by Lucas Brito Maia &amp; Lukie Labs.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+</head>
+<body>
+  <header class="ll-topbar">
+    <div class="ll-brand">
+      <img src="./assets/icon.svg" alt="DeckQuanta Logo" width="28" height="28" style="border-radius:6px;" />
+      <a id="nav-hub-link" class="ll-hub-link" href="../index.html">← Lukie Labs Hub</a>
+      <span class="ll-proj-id">#013 SLIDEMARK STUDIO</span>
+    </div>
+    <div class="ll-author-tag">
+      <span>Made by <strong>Lucas Brito Maia &amp; Lukie Labs</strong></span>
+      <span>•</span>
+      <a id="topbar-site-link" href="https://lukie.com.br" target="_blank" rel="noopener">lukie.com.br</a>
+      <span>•</span>
+      <a id="topbar-linkedin-link" href="https://linkedin.com/in/lucasbritomaia" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </header>
+
+  <main class="ll-shell">
+    <section class="ll-hero" aria-label="Application Header">
+      <div>
+        <h1>DeckQuanta</h1>
+        <p class="ll-hero-sub">
+          Markdown-to-Interactive Presentation Deck &amp; Dual-Screen Presenter Console. Replaces Pitch Pro, Gamma, and Beautiful.ai with instant offline single-file HTML export and real-time <code>BroadcastChannel</code> multi-window sync.
+        </p>
+      </div>
+      <div class="ll-telemetry-strip">
+        <div class="ll-readout">SLIDE <span id="telemetry-slide-count" class="val">01 / 08</span></div>
+        <div class="ll-readout">SYNC <span id="telemetry-sync-status" class="val">lukie_deckquanta_sync</span></div>
+        <div class="ll-readout">LASER <span id="telemetry-laser-status" class="val">STANDBY</span></div>
+        <div class="ll-readout">TIMER <span id="telemetry-timer-mini" class="val">00:00</span></div>
+      </div>
+    </section>
+
+    <!-- Primary Command Bar -->
+    <section class="sm-toolbar" aria-label="Deck Controls">
+      <div class="sm-toolbar-group">
+        <button id="mode-studio-btn" type="button" class="ll-btn sm-mode-btn is-active">Studio Split-Pane</button>
+        <button id="mode-presenter-inline-btn" type="button" class="ll-btn sm-mode-btn">Presenter Console</button>
+        <button id="open-presenter-window-btn" type="button" class="ll-btn" title="Opens ?mode=presenter synchronized via BroadcastChannel">Pop-Out Dual Screen ↗</button>
+        <button id="toggle-laser-btn" type="button" class="ll-btn sm-btn-laser" title="Shortcut: L">Virtual Laser (L)</button>
+        <button id="fullscreen-stage-btn" type="button" class="ll-btn" title="Shortcut: F">Fullscreen (F)</button>
+      </div>
+
+      <div class="sm-toolbar-group">
+        <button id="load-demo-deck-btn" type="button" class="ll-btn">Load 8-Slide Talk Demo</button>
+        <button id="import-md-btn" type="button" class="ll-btn">Import .md</button>
+        <input id="import-md-input" type="file" accept=".md,.markdown,.txt" hidden>
+        <button id="export-md-btn" type="button" class="ll-btn">Save .md</button>
+        <button id="print-pdf-btn" type="button" class="ll-btn">Print / PDF</button>
+        <button id="export-html-btn" type="button" class="ll-btn ll-btn-primary">Export Single-File .html</button>
+      </div>
+    </section>
+
+    <!-- WORKSPACE A: Split-Pane Markdown Editor + Live Stage -->
+    <section id="studio-workspace" class="sm-studio-grid" aria-label="Markdown Slide Studio">
+      <!-- Left: Markdown Slide Source -->
+      <div class="ll-panel">
+        <div class="ll-panel-head">
+          <h2 class="ll-panel-title">Markdown Deck Source (<code>---</code> delimiters)</h2>
+          <div class="sm-toolbar-group">
+            <label for="deck-accent-select" class="ll-mono" style="font-size:0.72rem;color:var(--ink-secondary);">ACCENT</label>
+            <select id="deck-accent-select" class="ll-select" style="width:auto;padding:0.28rem 0.55rem;font-size:0.76rem;">
+              <option value="cyan">Cryo-Cyan</option>
+              <option value="emerald">Phosphor-Emerald</option>
+              <option value="amber">Solar-Amber</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sm-editor-ribbon">
+          <button id="insert-slide-btn" type="button" class="sm-chip-btn">+ Slide (---)</button>
+          <button id="insert-layout-title-btn" type="button" class="sm-chip-btn">[layout: title]</button>
+          <button id="insert-layout-split-btn" type="button" class="sm-chip-btn">[layout: split]</button>
+          <button id="insert-layout-metrics-btn" type="button" class="sm-chip-btn">[layout: metrics]</button>
+          <button id="insert-layout-quote-btn" type="button" class="sm-chip-btn">[layout: quote]</button>
+          <button id="insert-code-btn" type="button" class="sm-chip-btn">+ Code</button>
+          <button id="insert-note-btn" type="button" class="sm-chip-btn">+ Note:</button>
+        </div>
+
+        <label for="markdown-editor" class="ll-label" style="position:absolute;left:-9999px;">Markdown Slide Source</label>
+        <textarea id="markdown-editor" class="sm-editor-textarea" spellcheck="false" aria-label="Markdown Slide Editor"></textarea>
+
+        <div class="sm-editor-footer">
+          <span id="editor-stats-readout">8 slides • 0 words</span>
+          <label class="sm-checkbox-inline" for="follow-cursor-checkbox">
+            <input id="follow-cursor-checkbox" type="checkbox" checked>
+            <span>Sync active slide to cursor</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Right: Live 16:9 Stage + Filmstrip + Speaker Notes -->
+      <div class="sm-stage-column">
+        <div class="ll-panel">
+          <div class="ll-panel-head">
+            <h2 class="ll-panel-title">Live 16:9 Audience Stage</h2>
+            <div class="sm-toolbar-group">
+              <button id="prev-slide-btn" type="button" class="ll-btn" style="padding:0.35rem 0.7rem;">← Prev</button>
+              <span id="stage-slide-badge" class="ll-tag ll-tag-cyan">SLIDE 01 / 08</span>
+              <button id="next-slide-btn" type="button" class="ll-btn" style="padding:0.35rem 0.7rem;">Next →</button>
+            </div>
+          </div>
+
+          <div class="ll-panel-body" style="padding:0.9rem;">
+            <div id="slide-stage-viewport" class="sm-stage-wrap" tabindex="0" aria-label="Interactive Presentation Stage">
+              <div id="stage-laser-dot" class="sm-laser-dot" aria-hidden="true"></div>
+              <div id="stage-slide-mount" style="width:100%;height:100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide Filmstrip Navigator -->
+        <div class="ll-panel">
+          <div class="ll-panel-head">
+            <h2 class="ll-panel-title">Deck Filmstrip Navigator</h2>
+            <span class="ll-mono" style="font-size:0.72rem;color:var(--ink-muted);">Keys: ← / → Navigate • F Fullscreen • L Laser</span>
+          </div>
+          <div class="ll-panel-body" style="padding:0.85rem;">
+            <div id="slide-filmstrip" class="sm-filmstrip"></div>
+          </div>
+        </div>
+
+        <!-- Current Slide Speaker Notes Preview -->
+        <div class="ll-panel">
+          <div class="ll-panel-head">
+            <h2 class="ll-panel-title">Private Speaker Notes (<code>Note:</code> directive)</h2>
+            <span id="notes-pace-badge" class="ll-tag ll-tag-emerald">~45s est.</span>
+          </div>
+          <div id="studio-speaker-notes" class="sm-notes-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE B: Dual-Screen / Pop-Out Presenter Console (?mode=presenter) -->
+    <section id="presenter-workspace" class="sm-presenter-grid is-hidden" aria-label="Dual-Screen Presenter Console">
+      <div class="sm-presenter-left">
+        <div class="ll-panel">
+          <div class="ll-panel-head">
+            <h2 class="ll-panel-title">Current Live Slide (Move Cursor for Synced Laser)</h2>
+            <div class="sm-toolbar-group">
+              <button id="pres-prev-btn" type="button" class="ll-btn" style="padding:0.35rem 0.7rem;">← Prev</button>
+              <span id="pres-slide-badge" class="ll-tag ll-tag-cyan">01 / 08</span>
+              <button id="pres-next-btn" type="button" class="ll-btn ll-btn-primary" style="padding:0.35rem 0.75rem;">Next Slide →</button>
+            </div>
+          </div>
+          <div class="ll-panel-body" style="padding:0.85rem;">
+            <div id="presenter-current-viewport" class="sm-stage-wrap" aria-label="Presenter Current Slide">
+              <div id="presenter-laser-dot" class="sm-laser-dot" aria-hidden="true"></div>
+              <div id="presenter-current-mount" style="width:100%;height:100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ll-panel">
+          <div class="ll-panel-head">
+            <h2 class="ll-panel-title">Up Next Preview</h2>
+            <span id="pres-next-label" class="ll-tag ll-tag-amber">NEXT: SLIDE 02</span>
+          </div>
+          <div class="ll-panel-body" style="padding:0.85rem;">
+            <div class="sm-next-preview-wrap">
+              <div id="presenter-next-mount" style="width:100%;height:100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ll-panel">
+        <div class="sm-timer-display">
+          <div>
+            <div class="ll-label" style="margin-bottom:0.15rem;">ELAPSED TALK TIMER</div>
+            <div id="presenter-timer-digits" class="sm-timer-digits">00:00:00</div>
+          </div>
+          <div class="sm-toolbar-group">
+            <button id="timer-toggle-btn" type="button" class="ll-btn ll-btn-emerald">Start Timer</button>
+            <button id="timer-reset-btn" type="button" class="ll-btn">Reset</button>
+            <span id="presenter-wall-clock" class="ll-readout">--:--</span>
+          </div>
+        </div>
+
+        <div class="ll-panel-head">
+          <h2 class="ll-panel-title">Private Speaker Teleprompter</h2>
+          <div class="sm-toolbar-group">
+            <button id="notes-font-dec-btn" type="button" class="sm-chip-btn">A-</button>
+            <button id="notes-font-inc-btn" type="button" class="sm-chip-btn">A+</button>
+          </div>
+        </div>
+
+        <div id="presenter-notes-body" class="sm-teleprompter"></div>
+
+        <div class="ll-panel-head" style="border-top:1px solid var(--border-subtle);">
+          <h2 class="ll-panel-title">Quick Slide Matrix</h2>
+          <span class="ll-mono" style="font-size:0.71rem;color:var(--ink-muted);">BroadcastChannel Active</span>
+        </div>
+        <div class="ll-panel-body" style="padding:0.85rem;">
+          <div id="presenter-slide-strip" class="sm-filmstrip"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dedicated Landscape Print-to-PDF Deck Mount -->
+  <div id="print-deck-container" class="sm-print-deck" aria-hidden="true"></div>
+
+  <footer class="ll-footer">
+    <div>
+      Made by <strong>Lucas Brito Maia &amp; Lukie Labs</strong> — Open-Source Engineering Suite (#013 DeckQuanta)
+    </div>
+    <div>
+      <a id="footer-site-link" href="https://lukie.com.br" target="_blank" rel="noopener">https://lukie.com.br</a>
+      <span> • </span>
+      <a id="footer-linkedin-link" href="https://linkedin.com/in/lucasbritomaia" target="_blank" rel="noopener">https://linkedin.com/in/lucasbritomaia</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
